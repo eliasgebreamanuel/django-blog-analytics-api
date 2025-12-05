@@ -40,19 +40,49 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write('Creating sample data...')
         
-        # Create countries
-        countries = []
-        country_names = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 
-                        'Japan', 'Australia', 'Brazil', 'India', 'China']
+        # Get or create countries
+        countries = list(Country.objects.all())
+        country_data = [
+            ('United States', 'US'),
+            ('Canada', 'CA'),
+            ('United Kingdom', 'UK'),
+            ('Germany', 'DE'),
+            ('France', 'FR'),
+            ('Japan', 'JP'),
+            ('Australia', 'AU'),
+            ('Brazil', 'BR'),
+            ('India', 'IN'),
+            ('China', 'CN'),
+            ('Ethiopia', 'ET'),
+            ('Morocco', 'MA')
+        ]
         
-        for i in range(options['countries']):
-            country, created = Country.objects.get_or_create(
-                name=country_names[i % len(country_names)],
-                defaults={'code': country_names[i % len(country_names)][:2].upper()}
-            )
+        # Create countries if they don't exist
+        for i in range(min(options['countries'], len(country_data))):
+            name, code = country_data[i]
+            try:
+                # Try to get by code first
+                country = Country.objects.get(code=code)
+            except Country.DoesNotExist:
+                try:
+                    # Try to get by name
+                    country = Country.objects.get(name=name)
+                except Country.DoesNotExist:
+                    # Create new country
+                    country = Country.objects.create(name=name, code=code)
+                    self.stdout.write(f'Created country: {country.name}')
+            
+            if country not in countries:
+                countries.append(country)
+        
+        # Ensure we have at least one country
+        if not countries:
+            try:
+                country = Country.objects.get(code='US')
+            except Country.DoesNotExist:
+                country = Country.objects.create(name='United States', code='US')
+                self.stdout.write(f'Created default country: {country.name}')
             countries.append(country)
-            if created:
-                self.stdout.write(f'Created country: {country.name}')
         
         # Create users
         users = []

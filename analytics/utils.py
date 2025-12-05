@@ -49,3 +49,4 @@ def calculate_growth_percentage(current: float, previous: float) -> float:
         return 100.0 if current > 0 else 0.0
     return round(((current - previous) / previous) * 100, 2)
 
+

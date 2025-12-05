@@ -10,3 +10,4 @@ urlpatterns = [
     path('performance/', views.PerformanceAnalyticsView.as_view(), name='performance-analytics'),
 ]
 
+
