@@ -1,4 +1,4 @@
-# Analytics API - Senior Backend Developer Assessment
+# Analytics API
 
 A Django REST API application for blog analytics with dynamic filtering, time-series aggregation, and optimized query performance.
 
